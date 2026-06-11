@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude — 思考を、読める形に。 · Anthropic</title>
+<meta name="description" content="Claudeは、有用で、誠実で、無害であるよう訓練されたAIアシスタント。AI安全性の企業Anthropicがつくりました。">
+<meta name="theme-color" content="#faf9f5" id="metaTheme">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3c5 0 11 4.4 11 12.2C27 23.5 22 29 15.6 29 9 29 5 24 5 17.5 5 9.6 10.6 3 16 3Z' fill='%23d97757'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Fragment+Mono:ital@0;1&family=Shippori+Mincho+B1:wght@400;500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   INKWELL — The Flood Edition
+   Claude by Anthropic · official landing page
+   Set in Fraunces & Newsreader · ink rendered live in WebGL2
+   ============================================================ */
+
+:root{
+  --paper:#faf9f5;
+  --ink:#141413;
+  --clay:#d97757;
+  --clay-deep:#7a3823;
+  --blue:#6a9bcc;
+  --green:#788c5d;
+  --green-deep:#55673e;
+  --gray:#b0aea5;    /* decoration & rules only — fails AA as text on paper */
+  --rule:#e8e6dc;
+
+  --bg:var(--paper);
+  --fg:var(--ink);
+  --rule-c:var(--rule);
+  --muted:#6f6d65;
+  --nav-bg:rgba(250,249,245,.78);
+
+  --f-display:"Fraunces", "Shippori Mincho B1", Georgia, serif;
+  --f-body:"Newsreader", "Shippori Mincho B1", Georgia, serif;
+  --f-mono:"Fragment Mono", "Zen Kaku Gothic New", "Courier New", monospace;
+
+  --max:1200px;
+  --gutter:clamp(20px, 5vw, 72px);
+}
+body.night{
+  --bg:#141413;
+  --fg:#faf9f5;
+  --rule-c:#2c2b27;
+  --muted:#b0aea5;
+  --nav-bg:rgba(20,20,19,.72);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font-family:var(--f-body);
+  font-size:1.05rem;
+  line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+  transition:background-color .3s linear, color .3s linear;
+  overflow-x:hidden;
+}
+::selection{background:var(--clay);color:var(--paper)}
+
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+img{max-width:100%}
+button{font:inherit;border:none;background:none;cursor:pointer;color:inherit}
+
+/* ---------- grain overlay ---------- */
+.grain{
+  position:fixed;inset:-50%;z-index:900;pointer-events:none;
+  width:200%;height:200%;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity:.05;
+  animation:grainShift 1.4s steps(3) infinite;
+}
+@keyframes grainShift{
+  0%{transform:translate(0,0)}33%{transform:translate(-1.2%,.8%)}66%{transform:translate(.9%,-1.1%)}100%{transform:translate(0,0)}
+}
+
+/* ---------- ink spine (page progress thread) ---------- */
+.spine{
+  position:fixed;left:38px;top:10vh;bottom:10vh;width:2px;z-index:40;pointer-events:none;
+}
+.spine-track{position:absolute;inset:0;background:var(--rule-c);opacity:.7}
+.spine-line{position:absolute;inset:0;background:var(--clay);transform:scaleY(0);transform-origin:top}
+.spine-dot{
+  position:absolute;left:50%;top:0;width:7px;height:7px;border-radius:50% 46% 52% 48%;
+  background:var(--clay);transform:translate(-50%,-50%);
+}
+@media (max-width:1023px){
+  .spine{left:0;right:0;top:0;bottom:auto;height:3px;width:auto}
+  .spine-track{opacity:0}
+  .spine-line{transform-origin:left;transform:scaleX(0)}
+  .spine-dot{display:none}
+}
+
+/* ---------- nav ---------- */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--gutter);height:64px;
+  background:var(--nav-bg);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--rule-c);
+  transition:background-color .3s linear,border-color .3s linear;
+}
+.nav-mark{font-family:var(--f-display);font-weight:560;font-size:1.32rem;letter-spacing:-.01em;display:flex;align-items:baseline;gap:.55rem}
+.nav-mark i{font-style:normal;width:9px;height:9px;border-radius:50% 44% 54% 46%;background:var(--clay);transform:translateY(-1px)}
+.nav-mark small{font-family:var(--f-mono);font-size:.62rem;letter-spacing:.18em;color:var(--muted);font-weight:400}
+.nav-links{display:flex;gap:2.2rem;align-items:center;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase}
+.nav-links a{position:relative;color:var(--muted);transition:color .25s}
+.nav-links a:hover{color:var(--fg)}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:-5px;height:1px;width:100%;background:var(--clay);transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.7,0,.2,1)}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav-cta{
+  font-family:var(--f-mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;
+  padding:.55rem 1.1rem;border:1px solid var(--fg);border-radius:99px;color:var(--fg);
+  transition:background-color .25s,color .25s,border-color .25s;
+}
+.nav-cta:hover{background:var(--fg);color:var(--bg)}
+@media (max-width:860px){.nav-links a{display:none}.nav-links .nav-cta{display:inline-block}}
+
+/* ---------- shared section bones ---------- */
+section{position:relative}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gutter)}
+.eyebrow{
+  font-family:var(--f-mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--muted);display:flex;align-items:center;gap:.9rem;
+}
+.eyebrow::before{content:"";width:34px;height:1px;background:var(--clay)}
+.sect-head{display:flex;flex-direction:column;gap:1.1rem;margin-bottom:clamp(3rem,7vw,5.5rem)}
+.sect-title{
+  font-family:var(--f-display);font-weight:700;letter-spacing:.03em;
+  font-size:clamp(1.9rem,4.2vw,3.3rem);line-height:1.3;
+  font-variation-settings:"SOFT" 0,"WONK" 0;
+}
+.sect-title em{font-style:normal;font-weight:inherit;color:var(--clay)}
+.rule{height:1px;background:var(--rule-c);border:none}
+
+/* ============================================================
+   1 · HERO
+   ============================================================ */
+.hero{
+  min-height:100vh;min-height:100svh;
+  display:flex;flex-direction:column;justify-content:center;
+  overflow:hidden;
+}
+#inkCanvas{
+  position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;
+}
+#inkCanvas.is-flood{position:fixed;z-index:800;pointer-events:none}
+/* css static bloom fallback (no webgl / reduced motion) */
+.hero.no-sim::before{
+  content:"";position:absolute;z-index:0;left:8%;top:18%;width:56vmin;height:56vmin;
+  background:
+    radial-gradient(closest-side at 38% 46%, rgba(122,56,35,.55), rgba(217,119,87,.42) 38%, rgba(217,119,87,.18) 62%, transparent 78%),
+    radial-gradient(closest-side at 70% 64%, rgba(217,119,87,.35), transparent 70%),
+    radial-gradient(closest-side at 22% 70%, rgba(217,119,87,.28), transparent 66%);
+  filter:blur(6px) saturate(1.05);
+  border-radius:48% 52% 55% 45%;
+}
+.hero-inner{
+  position:relative;z-index:2;
+  max-width:var(--max);margin:0 auto;width:100%;
+  padding:0 var(--gutter);padding-top:64px;
+}
+.hero-eyebrow{margin-bottom:2.2rem;opacity:0;transition:opacity .9s ease .1s}
+.hero.ready .hero-eyebrow,.hero.no-sim .hero-eyebrow{opacity:1}
+.hero h1{
+  font-family:var(--f-display);
+  font-weight:800;
+  font-size:clamp(2.7rem,8.6vw,7rem);
+  line-height:1.14;
+  letter-spacing:.04em;
+  color:transparent;            /* the ink writes this */
+  max-width:11ch;
+  font-variation-settings:"SOFT" 0,"WONK" 0;
+}
+.hero h1 .line{display:block}
+.hero.no-sim h1, .hero h1.show{color:var(--fg);transition:color 1.2s ease .2s}
+.hero-sub{
+  margin-top:2.4rem;max-width:34rem;
+  font-size:clamp(1.05rem,1.6vw,1.25rem);line-height:1.6;color:var(--muted);
+  opacity:0;transition:opacity .9s ease .3s;
+}
+.hero.ready .hero-sub,.hero.no-sim .hero-sub{opacity:1}
+.hero-ctas{display:flex;gap:1.4rem;align-items:center;margin-top:2.6rem;flex-wrap:wrap;opacity:0;transition:opacity .9s ease .5s}
+.hero.ready .hero-ctas,.hero.no-sim .hero-ctas{opacity:1}
+
+.btn{
+  position:relative;display:inline-flex;align-items:center;gap:.6rem;
+  font-family:var(--f-mono);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;
+  padding:.95rem 1.7rem;border-radius:99px;overflow:hidden;isolation:isolate;
+  transition:color .35s;
+}
+.btn .fill{
+  position:absolute;z-index:-1;left:var(--mx,50%);top:var(--my,50%);
+  width:0;height:0;border-radius:50%;transform:translate(-50%,-50%);
+  transition:width .5s cubic-bezier(.6,0,.2,1),height .5s cubic-bezier(.6,0,.2,1);
+}
+.btn:hover .fill{width:240%;height:600%}
+.btn-solid{background:var(--clay);color:#fff}
+.btn-solid .fill{background:var(--ink)}
+.btn-ghost{border:1px solid var(--fg);color:var(--fg)}
+.btn-ghost .fill{background:var(--fg)}
+.btn-ghost:hover{color:var(--bg)}
+.link-hand{
+  position:relative;font-family:var(--f-body);font-size:1.0rem;letter-spacing:.04em;color:var(--fg);
+}
+.link-hand svg{position:absolute;left:0;bottom:-7px;width:100%;height:8px;overflow:visible}
+.link-hand svg path{stroke:var(--clay);stroke-width:2;fill:none;stroke-linecap:round}
+
+.hero-scrollcue{
+  position:absolute;left:0;right:0;bottom:3.2vh;z-index:2;
+  display:flex;flex-direction:column;align-items:center;gap:.7rem;
+  font-family:var(--f-mono);font-size:.62rem;letter-spacing:.3em;color:var(--muted);
+  opacity:0;transition:opacity .9s ease 1s;
+}
+.hero.ready .hero-scrollcue,.hero.no-sim .hero-scrollcue{opacity:1}
+.hero-scrollcue i{display:block;width:1px;height:44px;background:var(--clay);transform-origin:top;animation:cueDrip 2.2s ease-in-out infinite}
+@keyframes cueDrip{0%{transform:scaleY(0)}55%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+/* ============================================================
+   2 · PRINCIPLES
+   ============================================================ */
+.principles{padding:clamp(7rem,14vw,12rem) 0 clamp(6rem,10vw,9rem)}
+.principle-list{display:flex;flex-direction:column;gap:clamp(3rem,6vw,4.6rem);counter-reset:p}
+.principle{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:2rem clamp(2rem,6vw,6rem);align-items:baseline}
+.principle:nth-child(2){transform:translateX(clamp(0px,4vw,56px))}
+.principle:nth-child(3){transform:translateX(clamp(0px,8vw,112px))}
+.principle .word{
+  position:relative;display:inline-block;
+  font-family:var(--f-display);font-weight:800;letter-spacing:.06em;
+  font-size:clamp(2.7rem,7.6vw,6.2rem);line-height:1.1;
+  font-variation-settings:"SOFT" 0,"WONK" 0;
+}
+.principle .word svg{position:absolute;left:-2%;bottom:-.06em;width:104%;height:.22em;overflow:visible}
+.principle .word svg path{fill:none;stroke-width:5;stroke-linecap:round}
+.principle[data-hue="clay"] .word svg path{stroke:var(--clay)}
+.principle[data-hue="blue"] .word svg path{stroke:var(--blue)}
+.principle[data-hue="green"] .word svg path{stroke:var(--green)}
+.principle p{color:var(--muted);font-size:1.08rem;max-width:30rem}
+.principle .pnum{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.16em;color:var(--muted);display:block;margin-bottom:.7rem}
+.marginalia{
+  margin-top:clamp(3.4rem,6vw,5rem);
+  font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;color:var(--muted);
+  border-top:1px solid var(--rule-c);padding-top:1.1rem;max-width:34rem;
+}
+.marginalia a{color:var(--clay-deep);border-bottom:1px solid currentColor}
+@media (max-width:760px){
+  .principle{grid-template-columns:1fr;gap:1rem}
+  .principle:nth-child(2),.principle:nth-child(3){transform:none}
+}
+
+/* ============================================================
+   3 · LINEUP
+   ============================================================ */
+.lineup{padding:clamp(6rem,10vw,9rem) 0}
+.lineup-stage{padding-top:1rem}
+.lineup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1.2rem,3vw,2.6rem)}
+.model-card{
+  border:1px solid var(--rule-c);border-radius:6px;padding:1.6rem 1.5rem 1.7rem;
+  display:flex;flex-direction:column;gap:1.2rem;background:var(--bg);
+  transition:border-color .3s, background-color .3s linear;
+}
+.model-card:hover{border-color:var(--gray)}
+.swatch{width:100%;height:190px;display:block;border-radius:3px;background:transparent}
+.model-name{font-family:var(--f-display);font-weight:600;font-size:1.7rem;letter-spacing:0;display:flex;align-items:baseline;gap:.6rem}
+.model-name small{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.model-spec{font-family:var(--f-mono);font-size:.74rem;line-height:2;color:var(--muted);border-top:1px solid var(--rule-c);padding-top:1rem}
+.model-spec .ctx{color:var(--fg)}
+.model-spec .ctx b{font-weight:400;font-size:1.18rem;letter-spacing:-.01em}
+.model-id{color:var(--muted);font-size:.68rem}
+.lineup-note{
+  margin-top:clamp(2.6rem,5vw,3.8rem);font-size:clamp(1.08rem,2vw,1.3rem);letter-spacing:.03em;
+  color:var(--fg);max-width:42rem;
+}
+.lineup-note .nm{color:var(--clay-deep);font-style:normal}
+@media (max-width:860px){.lineup-grid{grid-template-columns:1fr;max-width:480px}.swatch{height:150px}}
+
+/* ============================================================
+   4 · CONTEXT RULER
+   ============================================================ */
+.contextsec{padding:clamp(6rem,10vw,9rem) 0;overflow:hidden}
+.ctx-stage{min-height:70vh;display:flex;flex-direction:column;justify-content:center;gap:3rem}
+.ctx-counter{
+  font-family:var(--f-mono);font-variant-numeric:tabular-nums;
+  font-size:clamp(2.6rem,8.5vw,6.8rem);letter-spacing:-.02em;line-height:1;
+  display:flex;align-items:baseline;gap:1.2rem;white-space:nowrap;
+}
+.ctx-counter small{font-size:clamp(.7rem,1.4vw,.95rem);letter-spacing:.28em;color:var(--muted)}
+.ruler-viewport{position:relative;border-top:1px solid var(--rule-c);border-bottom:1px solid var(--rule-c);height:170px;overflow:hidden}
+.ruler-track{
+  position:absolute;top:0;bottom:0;left:0;width:400%;
+  background:
+    repeating-linear-gradient(90deg, var(--rule-c) 0 1px, transparent 1px 0.625%),
+    repeating-linear-gradient(90deg, var(--gray) 0 1px, transparent 1px 6.25%);
+  background-position:0 100%,0 100%;
+  background-size:100% 26px,100% 48px;
+  background-repeat:repeat-x;
+}
+.landmark{
+  position:absolute;top:24px;transform:translateX(-50%);
+  display:flex;flex-direction:column;gap:.5rem;align-items:flex-start;
+  font-family:var(--f-mono);font-size:.72rem;letter-spacing:.04em;color:var(--muted);white-space:nowrap;
+}
+.landmark b{font-weight:500;font-family:var(--f-body);font-size:1.02rem;color:var(--fg);letter-spacing:.04em}
+.landmark::before{content:"";width:1px;height:18px;background:var(--clay)}
+.ctx-copy{max-width:40rem;font-size:clamp(1.08rem,1.9vw,1.28rem);line-height:1.9}
+.ctx-copy em{font-style:normal;color:var(--clay)}
+.ctx-foot{font-family:var(--f-mono);font-size:.74rem;color:var(--muted);margin-top:.9rem}
+.ctx-centerline{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--clay);opacity:.85}
+@media (max-width:760px){.ruler-viewport{height:140px}.landmark{top:16px}}
+@media (max-width:430px){.ctx-counter{white-space:normal;flex-wrap:wrap;gap:.5rem}.ctx-counter small{letter-spacing:.18em}}
+
+/* ============================================================
+   5 · THINKING
+   ============================================================ */
+.thinking{padding:clamp(6rem,10vw,10rem) 0}
+.think-knot{width:min(420px,70%);height:90px;margin-bottom:2.6rem;overflow:visible}
+.think-knot path{fill:none;stroke:var(--clay);stroke-width:2.5;stroke-linecap:round}
+.think-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(2rem,5vw,5rem);align-items:start}
+.trace{
+  font-family:var(--f-mono);font-size:.8rem;line-height:2.15;color:var(--muted);
+  border-left:2px solid var(--rule-c);padding-left:1.4rem;
+}
+.trace .tl{display:block;white-space:nowrap;overflow:hidden;max-width:100%}
+.trace .tl::before{content:"› ";color:var(--clay)}
+.answer{font-size:clamp(1.2rem,2.1vw,1.5rem);line-height:1.85;font-weight:400}
+.answer .led{font-style:normal;color:var(--clay-deep)}
+.think-copy{margin-top:clamp(2.6rem,5vw,4rem);max-width:38rem;color:var(--muted)}
+.think-copy .tools{font-family:var(--f-mono);font-size:.76rem;letter-spacing:.06em;margin-top:1rem;color:var(--muted)}
+@media (max-width:820px){.think-grid{grid-template-columns:1fr}.trace .tl{white-space:normal}}
+
+/* ============================================================
+   FLOOD STAGES
+   ============================================================ */
+.floodzone{position:relative}
+.flood-stage{
+  height:100vh;height:100svh;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.hinge{
+  position:relative;z-index:2;text-align:center;padding:0 var(--gutter);
+  font-family:var(--f-body);font-weight:400;letter-spacing:.06em;
+  font-size:clamp(1.5rem,3.4vw,2.6rem);line-height:1.45;max-width:30ch;
+  color:var(--paper);opacity:0;
+}
+.hinge-out{color:var(--ink)}
+
+/* ============================================================
+   6 · BUILDERS (night)
+   ============================================================ */
+.builders{padding:clamp(6rem,10vw,9rem) 0 clamp(7rem,11vw,10rem)}
+.builders .sect-title{max-width:16ch}
+.build-lede{max-width:40rem;color:var(--muted);margin-top:-2.4rem;margin-bottom:3.4rem}
+.codepanel{
+  border:1px solid var(--rule-c);border-radius:8px;overflow:hidden;
+  background:#1b1b19;
+  box-shadow:0 30px 80px -30px rgba(0,0,0,.55);
+}
+body:not(.night) .codepanel{background:#1b1b19}
+.tabbar{position:relative;display:flex;gap:0;border-bottom:1px solid #2c2b27;background:#181816}
+.tabbar button{
+  font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+  padding:.95rem 1.5rem;color:#8f8d84;transition:color .25s;
+}
+.tabbar button.on{color:#faf9f5}
+.tab-caret{position:absolute;bottom:-1px;height:2px;background:var(--clay);transition:left .35s cubic-bezier(.7,0,.2,1),width .35s cubic-bezier(.7,0,.2,1)}
+.codebody{position:relative;min-height:380px}
+.codebody pre{
+  display:none;margin:0;padding:1.7rem 1.9rem;overflow-x:auto;
+  font-family:var(--f-mono);font-size:.82rem;line-height:1.75;color:#d8d6cd;
+  tab-size:4;
+}
+.codebody pre.on{display:block}
+.caret-blink{display:inline-block;width:8px;height:1.05em;background:var(--clay);vertical-align:text-bottom;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tok-kw{color:var(--clay)}
+.tok-str{color:var(--blue)}
+.tok-fn{color:#f0eee6}
+.tok-num{color:#c9b458}
+.tok-cm{color:#8f8d84}
+.tok-ok{color:#8aa874}
+.tok-del{color:#a35f5f}
+.tok-add{color:#8aa874}
+.tok-pr{color:var(--clay)}
+.tok-dim{color:#8f8d84}
+.build-foot{display:flex;gap:2rem;align-items:center;margin-top:2.6rem;flex-wrap:wrap}
+.build-foot .mono-note{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;color:var(--muted)}
+@media (max-width:700px){.codebody{min-height:430px}.codebody pre{font-size:.72rem}}
+
+/* ============================================================
+   7 · SAFETY
+   ============================================================ */
+.safety{padding:clamp(6rem,10vw,10rem) 0}
+.keel-wrap{margin:0 0 3.4rem;position:relative;height:1px}
+.keel{position:absolute;inset:0;background:var(--green);transform:scaleX(0);transform-origin:left}
+.vessel-svg{width:100%;max-width:640px;height:120px;overflow:visible;margin-bottom:3rem}
+.vessel-svg .drift{stroke:var(--gray);stroke-width:1.6;fill:none;stroke-dasharray:4 5}
+.vessel-svg .held{stroke:var(--clay);stroke-width:2.2;fill:none;stroke-linecap:round}
+.vessel-svg .corr{stroke:var(--clay);stroke-width:1.4;fill:none}
+.safety-lede{font-size:clamp(1.2rem,2.3vw,1.6rem);line-height:1.85;max-width:36rem;font-weight:400;margin-bottom:clamp(3rem,6vw,4.6rem)}
+.safety-lede em{font-style:normal;color:var(--clay)}
+.safety-cards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.4rem,3vw,2.6rem)}
+.doc-card{
+  border:1px solid var(--rule-c);border-radius:6px;padding:2rem 1.9rem 1.9rem;
+  display:flex;flex-direction:column;gap:1rem;background:var(--bg);
+  transition:background-color .3s linear;
+}
+.doc-card h3{font-family:var(--f-display);font-weight:600;font-size:1.4rem;letter-spacing:.01em}
+.doc-card p{color:var(--muted);font-size:.98rem}
+.doc-card .doc-tag{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.doc-card .seal-row{display:flex;align-items:center;gap:.8rem;margin-top:auto;padding-top:1.2rem}
+.seal-canvas{width:44px;height:44px}
+.seal-label{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.18em;color:var(--green-deep)}
+@media (max-width:760px){.safety-cards{grid-template-columns:1fr}}
+
+/* ============================================================
+   8 · COLOPHON
+   ============================================================ */
+.colophon{padding:clamp(7rem,12vw,11rem) 0 0;position:relative;overflow:hidden}
+.colo-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;pointer-events:none;transition:opacity 1.4s ease}
+.colophon.has-bloom .colo-bg{opacity:.07}
+.colo-title{
+  font-family:var(--f-display);font-weight:800;letter-spacing:.05em;
+  font-size:clamp(2.6rem,8.4vw,6.6rem);line-height:1.15;margin-bottom:3rem;
+  font-variation-settings:"SOFT" 40,"WONK" 1;
+}
+.colo-title .ch{display:inline-block}
+.promptbox{
+  position:relative;max-width:640px;
+  border:1px solid var(--fg);border-radius:8px;
+  display:flex;align-items:center;padding:0 .55rem 0 1.3rem;height:72px;gap:.8rem;
+  background:var(--bg);transition:background-color .3s linear,border-color .3s;
+}
+.promptbox:focus-within{border-color:var(--clay);box-shadow:0 0 0 3px rgba(217,119,87,.28)}
+.promptbox input:focus-visible{outline:none}
+.promptbox .pcaret{width:2px;height:1.45em;background:var(--clay);animation:blink 1.05s steps(1) infinite;flex:none}
+.promptbox input{
+  flex:1;min-width:0;border:none;outline:none;background:transparent;color:var(--fg);
+  font-family:var(--f-body);font-size:1.12rem;height:100%;
+}
+.promptbox .ph{
+  position:absolute;left:calc(1.3rem + 10px);top:50%;transform:translateY(-50%);
+  pointer-events:none;color:var(--muted);font-size:1.12rem;white-space:nowrap;overflow:hidden;max-width:calc(100% - 11rem);
+}
+.promptbox .go{
+  flex:none;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+  background:var(--clay);color:#fff;border-radius:6px;padding:.85rem 1.25rem;
+}
+.colo-ctas{display:flex;gap:1.3rem;margin-top:2.2rem;flex-wrap:wrap}
+.fullstop{display:flex;align-items:flex-end;gap:0;margin-top:clamp(4rem,8vw,6rem);height:120px}
+.fullstop svg{width:200px;height:110px;overflow:visible}
+.fullstop svg path{fill:none;stroke:var(--clay);stroke-width:2.4;stroke-linecap:round}
+.fullstop canvas{width:54px;height:54px;margin-left:-8px;margin-bottom:2px}
+
+footer{
+  position:relative;z-index:2;margin-top:clamp(3rem,6vw,5rem);
+  border-top:1px solid var(--rule-c);padding:3rem 0 3.4rem;
+}
+.foot-grid{display:flex;justify-content:space-between;gap:2.5rem;flex-wrap:wrap}
+.foot-state{max-width:34rem;font-size:1.02rem;color:var(--muted)}
+.foot-state b{font-weight:500;color:var(--fg)}
+.foot-links{display:flex;gap:3.4rem;flex-wrap:wrap}
+.foot-links nav{display:flex;flex-direction:column;gap:.55rem;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em}
+.foot-links nav span{color:var(--muted);letter-spacing:.2em;text-transform:uppercase;font-size:.62rem;margin-bottom:.35rem}
+.foot-links nav a{color:var(--muted);transition:color .25s}
+.foot-links nav a:hover{color:var(--clay)}
+.foot-colophon{
+  margin-top:3rem;padding-top:1.4rem;border-top:1px solid var(--rule-c);
+  display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;
+  font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;color:var(--muted);
+}
+
+/* ---------- reduced motion: everything legible, nothing hidden ---------- */
+html.reduced .hinge{opacity:1;color:var(--fg)}
+html.reduced .spine-line{transform:scaleY(1)}
+@media (max-width:1023px){ html.reduced .spine-line{transform:scaleX(1)} }
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+
+<aside class="spine" aria-hidden="true">
+  <i class="spine-track"></i>
+  <i class="spine-line" id="spineLine"></i>
+  <i class="spine-dot" id="spineDot"></i>
+</aside>
+
+<header class="nav">
+  <a class="nav-mark" href="#top">Claude <i aria-hidden="true"></i> <small>BY ANTHROPIC</small></a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="#principles">原則</a>
+    <a href="#models">モデル</a>
+    <a href="#builders">ビルダー</a>
+    <a href="#safety">安全性</a>
+    <a class="nav-cta" href="https://claude.ai" target="_blank" rel="noopener">Claudeを試す</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ============ 1 · HERO ============ -->
+  <section class="hero" id="hero">
+    <canvas id="inkCanvas" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow hero-eyebrow">Claude · by Anthropic</p>
+      <h1 id="heroTitle" aria-label="思考を、読める形に。">
+        <span class="line">思考を、</span>
+        <span class="line">読める形に。</span>
+      </h1>
+      <p class="hero-sub">Claudeは、有用で、誠実で、無害であるよう訓練されたAIアシスタント。
+        AI安全性の企業 <a href="https://www.anthropic.com" target="_blank" rel="noopener" style="border-bottom:1px solid var(--rule-c)">Anthropic</a> がつくりました。</p>
+      <div class="hero-ctas">
+        <a class="btn btn-solid" href="https://claude.ai" target="_blank" rel="noopener"><span class="fill"></span>Claudeを試す</a>
+        <a class="link-hand" href="https://www.anthropic.com/research" target="_blank" rel="noopener">研究を読む
+          <svg viewBox="0 0 120 8" preserveAspectRatio="none"><path d="M2,5 C 22,2 38,7 58,4.5 S 98,3 118,5.5"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="hero-scrollcue"><span>スクロール</span><i></i></div>
+  </section>
+
+  <!-- ============ 2 · PRINCIPLES ============ -->
+  <section class="principles" id="principles">
+    <div class="wrap">
+      <div class="sect-head">
+        <p class="eyebrow">01 · 原則</p>
+        <h2 class="sect-title">三つの言葉を、<em>この順番で。</em></h2>
+      </div>
+      <div class="principle-list">
+        <div class="principle" data-hue="clay">
+          <div>
+            <span class="pnum">i.</span>
+            <span class="word">有用。
+              <svg viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M3,8 C 50,4 95,12 150,7 S 250,4 297,9"/></svg>
+            </span>
+          </div>
+          <p>目の前の仕事を、二度頼まれる前に片付けます — 下書きも、コードも、
+             いちばん難しい部分の推論も。</p>
+        </div>
+        <div class="principle" data-hue="blue">
+          <div>
+            <span class="pnum">ii.</span>
+            <span class="word">誠実。
+              <svg viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M3,7 C 60,11 110,3 165,8 S 255,11 297,6"/></svg>
+            </span>
+          </div>
+          <p>Claudeは、真実だと考えることを言うように訓練されています — そして
+             知らないときは「知らない」と、はっきり。</p>
+        </div>
+        <div class="principle" data-hue="green">
+          <div>
+            <span class="pnum">iii.</span>
+            <span class="word">無害。
+              <svg viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M3,9 C 45,5 100,11 160,6 S 250,9 297,7"/></svg>
+            </span>
+          </div>
+          <p>Claudeは、害をなすことを断ります — その拒否が飾りではなく、
+             頼れるものであるように。</p>
+        </div>
+      </div>
+      <p class="marginalia">スローガンではなく、検証される主張です —
+        <a href="https://www.anthropic.com/research/constitutional-ai-harmlessness-from-ai-feedback" target="_blank" rel="noopener">Constitutional AI</a> を参照。
+        三つの色を覚えておいてください: <span style="color:var(--clay)">クレイ</span>、<span style="color:var(--blue)">ブルー</span>、
+        <span style="color:var(--green-deep)">グリーン</span> — このページで、また出会います。</p>
+    </div>
+  </section>
+
+  <!-- ============ 3 · LINEUP ============ -->
+  <section class="lineup" id="models">
+    <div class="wrap">
+      <div class="sect-head">
+        <p class="eyebrow">02 · ラインナップ</p>
+        <h2 class="sect-title">一つの墨、<em>三つの濃さ。</em></h2>
+      </div>
+      <div class="lineup-stage" id="lineupStage">
+        <div class="lineup-grid">
+          <article class="model-card" data-model="haiku">
+            <canvas class="swatch" aria-hidden="true"></canvas>
+            <h3 class="model-name">Haiku 4.5 <small>速くて、軽い</small></h3>
+            <div class="model-spec">
+              <div class="ctx"><b data-count="200000" data-snap="1">0</b> トークンのコンテキスト</div>
+              <div>レイテンシ最優先 · 日常のスケールに</div>
+              <div class="model-id">claude-haiku-4-5</div>
+            </div>
+          </article>
+          <article class="model-card" data-model="sonnet">
+            <canvas class="swatch" aria-hidden="true"></canvas>
+            <h3 class="model-name">Sonnet 4.6 <small>バランス</small></h3>
+            <div class="model-spec">
+              <div class="ctx"><b data-count="1000000">0</b> トークンのコンテキスト</div>
+              <div>フロンティア品質 · プロダクションの速度</div>
+              <div class="model-id">claude-sonnet-4-6</div>
+            </div>
+          </article>
+          <article class="model-card" data-model="opus">
+            <canvas class="swatch" aria-hidden="true"></canvas>
+            <h3 class="model-name">Opus 4.8 <small>フラッグシップ</small></h3>
+            <div class="model-spec">
+              <div class="ctx"><b data-count="1000000">0</b> トークンのコンテキスト</div>
+              <div>最も深い推論 · 最も長い視野</div>
+              <div class="model-id">claude-opus-4-8</div>
+            </div>
+          </article>
+        </div>
+        <p class="lineup-note">たいていの仕事は <span class="nm">Sonnet</span> を求めます。
+          難しい問題には <span class="nm">Opus</span> を — 答えが今すぐ要るなら
+          <span class="nm">Haiku</span> を。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4 · CONTEXT ============ -->
+  <section class="contextsec" id="context">
+    <div class="wrap">
+      <div class="sect-head">
+        <p class="eyebrow">03 · コンテキスト</p>
+        <h2 class="sect-title">原稿のすべてが、<em>まるごと入る。</em></h2>
+      </div>
+    </div>
+    <div class="ctx-stage" id="ctxStage">
+      <div class="wrap">
+        <div class="ctx-counter"><span id="ctxCounter">0</span><small>トークンのコンテキスト</small></div>
+      </div>
+      <div class="ruler-viewport">
+        <div class="ctx-centerline" aria-hidden="true"></div>
+        <div class="ruler-track" id="rulerTrack">
+          <div class="landmark" style="left:12%"><b>長編小説、一冊</b><span>≈ 120,000 トークン</span></div>
+          <div class="landmark" style="left:40%"><b>一四半期分の議事録</b><span>≈ 400,000 トークン</span></div>
+          <div class="landmark" style="left:85%"><b>コードベース、一式</b><span>≈ 850,000 トークン</span></div>
+        </div>
+      </div>
+      <div class="wrap">
+        <p class="ctx-copy">OpusとSonnetは<em>100万トークン</em>のコンテキストを保持します — コードベース一式も、
+          一季節分の仕事も一度に。最後まで読んでも、1ページ目はまだ手の届くところに。</p>
+        <p class="ctx-foot">Haiku 4.5 は 200K。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5 · THINKING ============ -->
+  <section class="thinking" id="thinking">
+    <div class="wrap">
+      <div class="sect-head">
+        <p class="eyebrow">04 · 適応思考</p>
+        <h2 class="sect-title">熟考が、<em>見える。</em></h2>
+      </div>
+      <svg class="think-knot" id="thinkKnot" viewBox="0 0 420 90" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <path id="knotPath" d="M10,45 C 70,-15 130,105 190,45 C 230,5 250,85 290,45 C 320,15 350,75 410,45"/>
+      </svg>
+      <div class="think-grid">
+        <div class="trace" id="trace">
+          <span class="tl">依頼文を読み直す — 解釈が二通りある</span>
+          <span class="tl">二つ目は §3 の表と矛盾する</span>
+          <span class="tl">表が空になる端のケースを確認中…</span>
+          <span class="tl">成立する。回答を書き始める。</span>
+        </div>
+        <p class="answer" id="answer"><span class="led">食い違いは第3章にあります。</span>
+          表は四半期の数値を示し、本文は年間の数値を述べています。
+          二つの解釈を整合させた読み方は、次の通りです。</p>
+      </div>
+      <div class="think-copy">
+        <p>Claudeは、答える前に考えることができます — 難しい問題には長く、
+           簡単な問題には短く。そしてその過程は、見えます。</p>
+        <p class="tools">言葉だけでは足りないとき、Claudeはツールを呼びます — コード、検索、あなたのAPI。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FLOOD IN ============ -->
+  <div class="floodzone" id="floodIn">
+    <div class="flood-stage">
+      <p class="hinge" id="hingeIn">思考は、解ける直前の闇で、いちばん深くなる。</p>
+    </div>
+  </div>
+
+  <!-- ============ 6 · BUILDERS ============ -->
+  <section class="builders" id="builders">
+    <div class="wrap">
+      <div class="sect-head">
+        <p class="eyebrow">05 · ビルダーのために</p>
+        <h2 class="sect-title">同じ墨を、<em>あなたの手に。</em></h2>
+      </div>
+      <p class="build-lede">Claude Codeはターミナルと IDE の中で働きます。APIはあなたのSDKを話します。
+        MCPがClaudeをあなたのツールへつなぎます。</p>
+      <div class="codepanel" id="codePanel">
+        <div class="tabbar" id="tabBar" role="tablist" aria-label="Code examples">
+          <button class="on" data-tab="api" id="tab-api" role="tab" aria-selected="true" aria-controls="pane-api">API</button>
+          <button data-tab="code" id="tab-code" role="tab" aria-selected="false" aria-controls="pane-code" tabindex="-1">Claude Code</button>
+          <button data-tab="mcp" id="tab-mcp" role="tab" aria-selected="false" aria-controls="pane-mcp" tabindex="-1">MCP</button>
+          <i class="tab-caret" id="tabCaret" aria-hidden="true"></i>
+        </div>
+        <div class="codebody">
+          <pre class="on" data-pane="api" id="pane-api" role="tabpanel" aria-labelledby="tab-api" tabindex="0"></pre>
+          <pre data-pane="code" id="pane-code" role="tabpanel" aria-labelledby="tab-code" tabindex="0"></pre>
+          <pre data-pane="mcp" id="pane-mcp" role="tabpanel" aria-labelledby="tab-mcp" tabindex="0"></pre>
+        </div>
+      </div>
+      <div class="build-foot">
+        <a class="btn btn-ghost" href="https://docs.claude.com" target="_blank" rel="noopener"><span class="fill"></span>ドキュメントを読む</a>
+        <span class="mono-note">pip install anthropic · npm i @anthropic-ai/sdk</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FLOOD OUT ============ -->
+  <div class="floodzone" id="floodOut">
+    <div class="flood-stage">
+      <p class="hinge hinge-out" id="hingeOut">そして、どんな深さにも器がいる。</p>
+    </div>
+  </div>
+
+  <!-- ============ 7 · SAFETY ============ -->
+  <section class="safety" id="safety">
+    <div class="wrap">
+      <div class="sect-head">
+        <p class="eyebrow">06 · 安全性</p>
+        <h2 class="sect-title">器という<em>思想。</em></h2>
+      </div>
+      <svg class="vessel-svg" id="vesselSvg" viewBox="0 0 640 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <path class="drift" id="driftPath" d="M10,40 C 90,20 150,64 230,34 C 310,6 380,52 460,22 C 520,2 580,30 630,14"/>
+        <path class="held"  id="heldPath"  d="M10,86 C 90,80 150,92 230,84 C 310,77 380,90 460,83 C 520,79 580,88 630,84"/>
+        <path class="corr" id="corrA" d="M225,70 l10,14 l12,-20"/>
+        <path class="corr" id="corrB" d="M455,68 l10,14 l12,-20"/>
+      </svg>
+      <p class="safety-lede">器のない墨は、ただの染みです。Anthropicにおいて能力と安全性は
+        <em>同じ一つの研究プログラム</em> — 後から交渉されるトレードオフではありません。</p>
+      <div class="keel-wrap"><i class="keel" id="keel"></i></div>
+      <div class="safety-cards">
+        <article class="doc-card">
+          <span class="doc-tag">文書 · 001</span>
+          <h3>Constitutional AI</h3>
+          <p>Claudeは、明文化された原則 — 照合でき、批判でき、改善できる「憲法」 —
+             に対して訓練されます。雰囲気ではなく、文書です。</p>
+          <div class="seal-row">
+            <span class="doc-tag" style="color:var(--muted)">anthropic.com/research</span>
+          </div>
+        </article>
+        <article class="doc-card">
+          <span class="doc-tag">文書 · 002</span>
+          <h3>Responsible Scaling Policy</h3>
+          <p>能力のしきい値に、安全性のコミットメントを紐付けて — 必要になる前に公開し、
+             モデルの成長に合わせて更新します。</p>
+          <div class="seal-row">
+            <canvas class="seal-canvas" id="sealCanvas" width="88" height="88" aria-hidden="true"></canvas>
+            <span class="seal-label">RSP · 発効中</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8 · COLOPHON ============ -->
+  <section class="colophon" id="colophon">
+    <div class="colo-bg" id="coloBg" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="eyebrow" style="margin-bottom:2rem">07 · 奥付</p>
+      <h2 class="colo-title" id="coloTitle">さあ、書こう。</h2>
+      <form class="promptbox" action="https://claude.ai/new" method="get" target="_blank" rel="noopener">
+        <i class="pcaret" aria-hidden="true"></i>
+        <span class="ph" id="phText" aria-hidden="true"></span>
+        <input id="promptInput" name="q" type="text" autocomplete="off" aria-label="Claudeに何でも聞いてください">
+        <button class="go" type="submit">Claudeに聞く</button>
+      </form>
+      <div class="colo-ctas">
+        <a class="btn btn-solid" href="https://claude.ai" target="_blank" rel="noopener"><span class="fill"></span>Claudeをはじめる</a>
+        <a class="btn btn-ghost" href="https://docs.claude.com" target="_blank" rel="noopener"><span class="fill"></span>APIでつくる</a>
+      </div>
+      <div class="fullstop" aria-hidden="true">
+        <svg viewBox="0 0 200 110" preserveAspectRatio="xMidYMax meet">
+          <path id="curlPath" d="M4,8 C 40,30 80,60 110,80 C 140,100 170,96 178,78 C 184,62 168,52 156,62 C 146,70 152,86 168,92"/>
+        </svg>
+        <canvas id="periodBlot" width="108" height="108"></canvas>
+      </div>
+    </div>
+    <footer role="contentinfo">
+      <div class="wrap">
+        <div class="foot-grid">
+          <p class="foot-state"><b>Anthropicは、AI安全性の企業です。</b>その研究を仕事に変えるのがClaude —
+            あなたの文章で、コードで、ビジネスで。</p>
+          <div class="foot-links">
+            <nav aria-label="プロダクト">
+              <span>プロダクト</span>
+              <a href="https://claude.ai" target="_blank" rel="noopener">Claude.ai</a>
+              <a href="https://docs.claude.com" target="_blank" rel="noopener">APIドキュメント</a>
+              <a href="https://www.anthropic.com/claude-code" target="_blank" rel="noopener">Claude Code</a>
+            </nav>
+            <nav aria-label="会社情報">
+              <span>会社情報</span>
+              <a href="https://www.anthropic.com" target="_blank" rel="noopener">Anthropic</a>
+              <a href="https://www.anthropic.com/research" target="_blank" rel="noopener">研究</a>
+              <a href="https://www.anthropic.com/careers" target="_blank" rel="noopener">採用情報</a>
+            </nav>
+          </div>
+        </div>
+        <div class="foot-colophon">
+          <span>© 2026 Anthropic · 有用に、誠実に、無害に</span>
+          <span>組版 しっぽり明朝 × Fraunces · 墨はWebGLで生演算</span>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+
+<script>
+/* ============================================================
+   INKWELL engine
+   one WebGL2 context · three programs (sim / paint / flood)
+   ============================================================ */
+(function(){
+'use strict';
+
+var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var mqNarrow = window.matchMedia('(max-width: 860px)');
+var isNarrow = mqNarrow.matches;
+var hero = document.getElementById('hero');
+var canvas = document.getElementById('inkCanvas');
+var heroTitle = document.getElementById('heroTitle');
+var body = document.body;
+var docEl = document.documentElement;
+
+/* if any CDN script failed, fall back to the fully static page */
+var HAS_LIBS = !!(window.gsap && window.ScrollTrigger && window.Lenis);
+if (HAS_LIBS) gsap.registerPlugin(ScrollTrigger);
+
+/* ---------------- smooth scroll ---------------- */
+var lenis = null;
+if (HAS_LIBS && !prefersReduced) {
+  lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(function(t){ lenis.raf(t * 1000); });
+  gsap.ticker.lagSmoothing(0);
+}
+function scrollVelocity(){ return lenis ? Math.abs(lenis.velocity) : 0; }
+
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click', function(e){
+    var t = document.querySelector(a.getAttribute('href'));
+    if (!t) return;
+    e.preventDefault();
+    if (lenis) lenis.scrollTo(t, { offset: -64 });
+    else t.scrollIntoView();
+    history.replaceState(null, '', a.getAttribute('href'));
+    t.setAttribute('tabindex', '-1');
+    t.focus({ preventScroll: true });
+  });
+});
+
+/* ============================================================
+   WebGL2 ink
+   ============================================================ */
+var GLSL_NOISE = [
+  'float hash21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }',
+  'float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);',
+  '  float a=hash21(i), b=hash21(i+vec2(1,0)), c=hash21(i+vec2(0,1)), d=hash21(i+vec2(1,1));',
+  '  return mix(mix(a,b,f.x), mix(c,d,f.x), f.y); }',
+  'float fbm(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<4;i++){ v+=a*vnoise(p); p*=2.03; a*=0.5; } return v; }'
+].join('\n');
+
+var VERT = '#version 300 es\nin vec2 aPos; out vec2 vUv;\nvoid main(){ vUv = aPos*0.5+0.5; gl_Position = vec4(aPos,0.0,1.0); }';
+
+var FRAG_SIM = '#version 300 es\nprecision highp float;\nin vec2 vUv; out vec4 frag;\n' +
+'uniform sampler2D uDye; uniform sampler2D uMask;\n' +
+'uniform vec2 uTexel; uniform float uTime; uniform float uReveal; uniform float uHold; uniform float uK;\n' +
+'uniform float uGravity; uniform float uAspect; uniform float uEmitScale; uniform int uSplatCount;\n' +
+'uniform vec4 uSplat[10]; uniform vec2 uSplatV[10];\n' +
+GLSL_NOISE + '\n' +
+'vec2 curl(vec2 p, float t){\n' +
+'  float e = 0.09;\n' +
+'  float a = fbm(p + vec2(0.0, e) + t*0.11);\n' +
+'  float b = fbm(p - vec2(0.0, e) + t*0.11);\n' +
+'  float c = fbm(p + vec2(e, 0.0) + t*0.11);\n' +
+'  float d = fbm(p - vec2(e, 0.0) + t*0.11);\n' +
+'  return vec2(a-b, d-c) / (2.0*e);\n' +
+'}\n' +
+'void main(){\n' +
+'  vec2 uv = vUv;\n' +
+'  vec2 pa = vec2(uv.x*uAspect, uv.y);\n' +
+'  float mask = texture(uMask, uv).r;\n' +
+'  vec2 vel = curl(pa*2.6, uTime) * (0.00034*uK);\n' +
+'  vel *= (1.0 - mask*0.92);\n' +
+'  vel.y -= uGravity;\n' +
+'  for(int i=0;i<10;i++){ if(i>=uSplatCount) break;\n' +
+'    vec2 d2 = pa - vec2(uSplat[i].x*uAspect, uSplat[i].y);\n' +
+'    float g = exp(-dot(d2,d2)/uSplat[i].z);\n' +
+'    vel += uSplatV[i] * g * (0.004*uK);\n' +
+'  }\n' +
+'  vec2 src = uv - vel;\n' +
+'  float d = texture(uDye, src).r;\n' +
+'  float ang = vnoise(uv*vec2(120.0*uAspect, 120.0)) * 6.2831;\n' +
+'  vec2 fdir = vec2(cos(ang), sin(ang)) * uTexel * 1.0;\n' +
+'  float nsum = texture(uDye, src+fdir).r + texture(uDye, src-fdir).r;\n' +
+'  d = mix(d, (2.0*d + nsum)*0.25, min(0.12, 0.035*uK));\n' +
+'  d = max(0.0, d * pow(0.9978, uK) - 0.0003*uK);\n' +
+'  float front = uv.x*0.92 + (fbm(uv*6.0)-0.5)*0.14;\n' +
+'  float rev = smoothstep(front-0.08, front, uReveal*1.25-0.08);\n' +
+'  float emit = mix(0.12, 0.24, step(uHold, 0.5));\n' +
+'  d += mask * rev * max(0.0, 1.12 - d) * emit * uEmitScale * uK;\n' +
+'  for(int i=0;i<10;i++){ if(i>=uSplatCount) break;\n' +
+'    vec2 d2 = pa - vec2(uSplat[i].x*uAspect, uSplat[i].y);\n' +
+'    d += uSplat[i].w * exp(-dot(d2,d2)/uSplat[i].z);\n' +
+'  }\n' +
+'  frag = vec4(clamp(d, 0.0, 1.6), 0.0, 0.0, 1.0);\n' +
+'}';
+
+var GLSL_RAMP =
+'vec3 inkRamp(float d){\n' +
+'  vec3 paper = vec3(0.980, 0.976, 0.961);\n' +
+'  vec3 wash  = vec3(0.946, 0.812, 0.737);\n' +
+'  vec3 clay  = vec3(0.851, 0.467, 0.341);\n' +
+'  vec3 deep  = vec3(0.435, 0.196, 0.118);\n' +
+'  vec3 inkk  = vec3(0.078, 0.078, 0.075);\n' +
+'  vec3 c = mix(paper, wash, smoothstep(0.0, 0.22, d));\n' +
+'  c = mix(c, clay, smoothstep(0.16, 0.55, d));\n' +
+'  c = mix(c, deep, smoothstep(0.52, 1.0, d));\n' +
+'  c = mix(c, inkk, smoothstep(0.95, 1.5, d));\n' +
+'  return c;\n' +
+'}';
+
+var FRAG_PAINT = '#version 300 es\nprecision highp float;\nin vec2 vUv; out vec4 frag;\n' +
+'uniform sampler2D uDye; uniform vec2 uTexel;\n' +
+GLSL_NOISE + '\n' + GLSL_RAMP + '\n' +
+'void main(){\n' +
+'  float d = texture(uDye, vUv).r;\n' +
+'  float gx = texture(uDye, vUv+vec2(uTexel.x,0.0)).r - texture(uDye, vUv-vec2(uTexel.x,0.0)).r;\n' +
+'  float gy = texture(uDye, vUv+vec2(0.0,uTexel.y)).r - texture(uDye, vUv-vec2(0.0,uTexel.y)).r;\n' +
+'  float edge = length(vec2(gx,gy));\n' +
+'  float ring = smoothstep(0.02, 0.42, edge) * smoothstep(0.015, 0.2, d);\n' +
+'  vec3 col = inkRamp(d + ring*0.5);\n' +
+'  col *= 1.0 - ring*0.13;\n' +
+'  float grain = (hash21(floor(vUv/uTexel)*0.5) - 0.5) * 0.016;\n' +
+'  float fiber = (vnoise(vUv*vec2(620.0, 200.0)) - 0.5) * 0.012;\n' +
+'  col += grain + fiber;\n' +
+'  float vig = smoothstep(1.25, 0.55, length(vUv-0.5));\n' +
+'  col *= mix(0.96, 1.0, vig);\n' +
+'  frag = vec4(col, 1.0);\n' +
+'}';
+
+var FRAG_FLOOD = '#version 300 es\nprecision highp float;\nin vec2 vUv; out vec4 frag;\n' +
+'uniform float uFlood; uniform float uInvert; uniform float uTime; uniform float uAspect;\n' +
+GLSL_NOISE + '\n' + GLSL_RAMP + '\n' +
+'float fbm3(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<3;i++){ v+=a*vnoise(p); p*=2.03; a*=0.5; } return v; }\n' +
+'void main(){\n' +
+'  vec2 uv = vUv;\n' +
+'  float lvl = uFlood * 1.34 - 0.14;\n' +
+'  float wob = (fbm3(vec2(uv.x*2.4*uAspect, uTime*0.45)) - 0.5) * 0.15 * (1.0 - uFlood*0.55)\n' +
+'            + (fbm3(vec2(uv.x*8.0*uAspect + 7.0, uTime*0.8)) - 0.5) * 0.05;\n' +
+'  float surf = lvl + wob;\n' +
+'  float depth = surf - uv.y;\n' +
+'  float alpha = smoothstep(0.0, 0.012, depth);\n' +
+'  float dens = (0.42 + smoothstep(0.0, 0.5, depth) * 1.15) * alpha;\n' +
+'  vec3 col;\n' +
+'  if (uInvert < 0.5) {\n' +
+'    col = inkRamp(dens * 1.35 + 0.18*alpha);\n' +
+'  } else {\n' +
+'    vec3 paper = vec3(0.980, 0.976, 0.961);\n' +
+'    vec3 warm  = vec3(0.93, 0.90, 0.86);\n' +
+'    col = mix(warm, paper, smoothstep(0.0, 0.9, dens));\n' +
+'  }\n' +
+'  float men = smoothstep(0.014, 0.0, abs(depth - 0.005));\n' +
+'  col = mix(col, (uInvert < 0.5 ? vec3(0.96,0.62,0.47) : vec3(1.0)), men*0.5);\n' +
+'  float grain = (hash21(floor(uv*vec2(900.0*uAspect,900.0))*0.5) - 0.5) * 0.02;\n' +
+'  col += grain * alpha;\n' +
+'  frag = vec4(col, alpha);\n' +
+'}';
+
+function InkEngine(canvas){
+  this.canvas = canvas;
+  this.ok = false;
+  this.mode = 'idle';            /* idle | hero | flood */
+  this.reveal = 0;
+  this.hold = 0;
+  this.gravity = 0;
+  this.floodP = 0;
+  this.floodInv = 0;
+  this.emitScale = 1;
+  this.splatQueue = [];
+  this.captured = null;
+  this.time = 0;
+  this.lastT = 0;
+  this.heroVisible = true;
+  var gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: false });
+  if (!gl) return;
+  if (!gl.getExtension('EXT_color_buffer_float')) {
+    /* RGBA8 fallback still works for density in 0..1; ramp gets shallower but survives */
+    this.lowTex = true;
+  }
+  this.gl = gl;
+  try {
+    this.progSim   = this._program(VERT, FRAG_SIM);
+    this.progPaint = this._program(VERT, FRAG_PAINT);
+    this.progFlood = this._program(VERT, FRAG_FLOOD);
+  } catch (e) { console.warn('ink shaders failed', e); return; }
+  var quad = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  this.quad = quad;
+  this._bindAttribs();
+  this.maskTex = gl.createTexture();
+  this._texParams(this.maskTex);
+  /* 1x1 placeholder so sampling before fonts.ready is defined and warning-free */
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+  this._sp = new Float32Array(40);
+  this._sv = new Float32Array(20);
+  this.ok = true;
+  this.resize();
+}
+InkEngine.prototype._program = function(vs, fs){
+  var gl = this.gl;
+  function sh(type, src){
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  var p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+  gl.bindAttribLocation(p, 0, 'aPos');
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+};
+InkEngine.prototype._bindAttribs = function(){
+  var gl = this.gl;
+  gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+};
+InkEngine.prototype._u = function(p, n){
+  if (!p._uniforms) p._uniforms = {};
+  if (!(n in p._uniforms)) p._uniforms[n] = this.gl.getUniformLocation(p, n);
+  return p._uniforms[n];
+};
+InkEngine.prototype._texParams = function(t){
+  var gl = this.gl;
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+};
+InkEngine.prototype._fbo = function(w, h){
+  var gl = this.gl;
+  var t = gl.createTexture();
+  this._texParams(t);
+  if (this.lowTex) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+  var f = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  return { fbo: f, tex: t };
+};
+InkEngine.prototype.resize = function(){
+  if (!this.gl) return;
+  var gl = this.gl;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var w = Math.max(2, Math.floor(this.canvas.clientWidth * dpr));
+  var h = Math.max(2, Math.floor(this.canvas.clientHeight * dpr));
+  this.canvas.width = w; this.canvas.height = h;
+  var scale = mqNarrow.matches ? 0.34 : 0.5;
+  var sw = Math.min(860, Math.max(2, Math.floor(w * scale)));
+  var sh = Math.max(2, Math.floor(sw * h / w));
+  this.simW = sw; this.simH = sh;
+  this.aspect = w / h;
+  [this.fboA, this.fboB].forEach(function(f){
+    if (f) { gl.deleteFramebuffer(f.fbo); gl.deleteTexture(f.tex); }
+  });
+  this.fboA = this._fbo(sw, sh);
+  this.fboB = this._fbo(sw, sh);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+};
+InkEngine.prototype.setMask = function(cnv){
+  var gl = this.gl;
+  gl.bindTexture(gl.TEXTURE_2D, this.maskTex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cnv);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+};
+InkEngine.prototype.splat = function(x, y, r, dye, vx, vy){
+  if (this.splatQueue.length > 28) return;
+  this.splatQueue.push([x, 1 - y, r, dye, vx, -vy]);
+};
+InkEngine.prototype.clearDye = function(){
+  var gl = this.gl;
+  [this.fboA, this.fboB].forEach(function(f){
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f.fbo);
+    gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT);
+  });
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+};
+InkEngine.prototype.step = function(dt){
+  var gl = this.gl;
+  this.time += dt;
+  var p = this.progSim;
+  gl.useProgram(p);
+  gl.viewport(0, 0, this.simW, this.simH);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, this.fboB.fbo);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.fboA.tex);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.maskTex);
+  gl.uniform1i(this._u(p, 'uDye'), 0);
+  gl.uniform1i(this._u(p, 'uMask'), 1);
+  gl.uniform2f(this._u(p, 'uTexel'), 1/this.simW, 1/this.simH);
+  gl.uniform1f(this._u(p, 'uTime'), this.time);
+  gl.uniform1f(this._u(p, 'uReveal'), this.reveal);
+  gl.uniform1f(this._u(p, 'uHold'), this.hold);
+  gl.uniform1f(this._u(p, 'uGravity'), this.gravity);
+  gl.uniform1f(this._u(p, 'uAspect'), this.aspect);
+  gl.uniform1f(this._u(p, 'uEmitScale'), this.emitScale);
+  gl.uniform1f(this._u(p, 'uK'), Math.min(2.0, Math.max(0.5, dt * 60)));
+  var n = Math.min(10, this.splatQueue.length);
+  var sp = this._sp, sv = this._sv;
+  for (var i = 0; i < n; i++){
+    var s = this.splatQueue[i];
+    sp[i*4] = s[0]; sp[i*4+1] = s[1]; sp[i*4+2] = s[2]; sp[i*4+3] = s[3];
+    sv[i*2] = s[4]; sv[i*2+1] = s[5];
+  }
+  this.splatQueue.splice(0, n);
+  gl.uniform1i(this._u(p, 'uSplatCount'), n);
+  gl.uniform4fv(this._u(p, 'uSplat'), sp);
+  gl.uniform2fv(this._u(p, 'uSplatV'), sv);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  var t = this.fboA; this.fboA = this.fboB; this.fboB = t;
+};
+InkEngine.prototype.paint = function(){
+  var gl = this.gl;
+  var p = this.progPaint;
+  gl.useProgram(p);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+  gl.disable(gl.BLEND);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.fboA.tex);
+  gl.uniform1i(this._u(p, 'uDye'), 0);
+  gl.uniform2f(this._u(p, 'uTexel'), 1/this.simW, 1/this.simH);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+};
+InkEngine.prototype.paintFlood = function(){
+  var gl = this.gl;
+  var p = this.progFlood;
+  gl.useProgram(p);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+  gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform1f(this._u(p, 'uFlood'), this.floodP);
+  gl.uniform1f(this._u(p, 'uInvert'), this.floodInv);
+  gl.uniform1f(this._u(p, 'uTime'), performance.now() / 1000);
+  gl.uniform1f(this._u(p, 'uAspect'), this.aspect);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+};
+InkEngine.prototype.capture = function(){
+  if (this.captured) return this.captured;
+  try {
+    this.paint();
+    this.captured = this.canvas.toDataURL('image/jpeg', 0.55);
+  } catch (e) { this.captured = null; }
+  return this.captured;
+};
+
+/* ---------------- headline mask rasterizer ---------------- */
+function rasterizeMask(engine){
+  var heroRect = hero.getBoundingClientRect();
+  var lines = heroTitle.querySelectorAll('.line');
+  var cnv = document.createElement('canvas');
+  var scale = 0.5;
+  cnv.width = Math.max(2, Math.floor(heroRect.width * scale));
+  cnv.height = Math.max(2, Math.floor(heroRect.height * scale));
+  var ctx = cnv.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, cnv.width, cnv.height);
+  ctx.fillStyle = '#fff';
+  var cs = getComputedStyle(heroTitle);
+  var fs = parseFloat(cs.fontSize);
+  ctx.font = cs.fontWeight + ' ' + (fs * scale) + 'px ' + cs.fontFamily;
+  if ('letterSpacing' in ctx) { try { ctx.letterSpacing = (parseFloat(cs.letterSpacing) || 0) * scale + 'px'; } catch (e) {} }
+  ctx.textBaseline = 'alphabetic';
+  var m = ctx.measureText('Mg');
+  var asc = m.actualBoundingBoxAscent || fs * scale * 0.74;
+  var desc = m.actualBoundingBoxDescent || fs * scale * 0.2;
+  lines.forEach(function(span){
+    var r = span.getBoundingClientRect();
+    var x = (r.left - heroRect.left) * scale;
+    var yTop = (r.top - heroRect.top) * scale;
+    var y = yTop + (r.height * scale - (asc + desc)) / 2 + asc;
+    ctx.fillText(span.textContent.replace(/\u00A0/g, ' '), x, y);
+  });
+  /* soften glyph edges a touch so the ink wicks */
+  ctx.globalAlpha = 0.5;
+  ctx.drawImage(cnv, -1, 0); ctx.drawImage(cnv, 1, 0);
+  ctx.globalAlpha = 1;
+  engine.setMask(cnv);
+}
+
+/* ---------------- boot the ink ---------------- */
+var ink = null;
+var simAlive = false;
+
+function bootHero(){
+  if (prefersReduced) { hero.classList.add('no-sim'); heroTitle.classList.add('show'); return; }
+  ink = new InkEngine(canvas);
+  if (!ink.ok) { hero.classList.add('no-sim'); heroTitle.classList.add('show'); return; }
+  canvas.addEventListener('webglcontextlost', function(e){
+    /* GPU reset / tab eviction: swap to the static fallback so the headline survives */
+    e.preventDefault();
+    simAlive = false;
+    ink.ok = false;
+    canvas.classList.remove('is-flood');
+    canvas.style.opacity = 0;
+    hero.classList.add('no-sim');
+    heroTitle.classList.add('show');
+  });
+  simAlive = true;
+  ink.clearDye();
+  ink.mode = 'hero';
+
+  var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  /* JP webfonts ship in unicode-range slices: request the exact headline glyphs */
+  var fontLoad = (document.fonts && document.fonts.load)
+    ? document.fonts.load('800 100px "Shippori Mincho B1"', heroTitle.textContent)
+    : Promise.resolve();
+  Promise.all([fontsReady, fontLoad]).then(function(){
+    rasterizeMask(ink);
+    if (isNarrow) {
+      /* low-res sim can't carry glyph fidelity: the DOM headline fades in
+         and the ink becomes the bleed behind it */
+      ink.emitScale = 0.55;
+      gsap.delayedCall(1.05, function(){ heroTitle.classList.add('show'); });
+    }
+    /* the drop lands */
+    gsap.delayedCall(0.35, function(){ ink.splat(0.30, 0.42, 0.006, 0.75, 0, 0.4); });
+    gsap.delayedCall(0.55, function(){ ink.splat(0.34, 0.50, 0.003, 0.45, 0.3, 0); });
+    gsap.delayedCall(0.70, function(){ ink.splat(0.26, 0.36, 0.0015, 0.3, -0.2, 0.1); });
+    /* the ink writes */
+    gsap.to(ink, { reveal: 1, duration: 2.6, ease: 'power1.inOut', delay: 0.8,
+      onComplete: function(){
+        ink.hold = 1;
+        gsap.delayedCall(0.9, function(){
+          var url = ink.capture();
+          if (url) {
+            document.getElementById('coloBg').style.backgroundImage = 'url(' + url + ')';
+            document.getElementById('colophon').classList.add('has-bloom');
+          }
+        });
+      }
+    });
+    gsap.delayedCall(1.6, function(){ hero.classList.add('ready'); });
+  });
+
+  /* pointer trails */
+  var lastP = null;
+  hero.addEventListener('pointermove', function(e){
+    if (ink.mode !== 'hero' || !ink.heroVisible) return;
+    var r = hero.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width;
+    var y = (e.clientY - r.top) / r.height;
+    if (lastP) {
+      var dx = x - lastP.x, dy = y - lastP.y;
+      var sp = Math.min(1, Math.hypot(dx, dy) * 24);
+      if (sp > 0.02) ink.splat(x, y, 0.0006 + sp * 0.0012, 0.05 + sp * 0.1, dx * 30, dy * 30);
+    }
+    lastP = { x: x, y: y };
+  }, { passive: true });
+  hero.addEventListener('pointerleave', function(){ lastP = null; }, { passive: true });
+
+  /* hero visibility gate */
+  ScrollTrigger.create({
+    trigger: hero, start: 'top top', end: 'bottom top',
+    onUpdate: function(self){
+      ink.heroVisible = self.progress < 1;
+      var v = scrollVelocity();
+      ink.gravity = Math.min(0.004, v * 0.0000035 + self.progress * 0.0016);
+    },
+    onLeave: function(){ ink.heroVisible = false; ink.capture(); },
+    onEnterBack: function(){ ink.heroVisible = true; }
+  });
+
+  /* hero content parallax + fade */
+  gsap.to('.hero-inner', {
+    yPercent: -14, opacity: 0.0, ease: 'none',
+    scrollTrigger: { trigger: hero, start: '12% top', end: 'bottom top', scrub: true }
+  });
+}
+
+/* ---------------- master rAF ---------------- */
+var rafLast = performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  if (document.hidden || !simAlive || !ink || !ink.ok) return;
+  var dt = Math.min(0.05, (now - rafLast) / 1000);
+  rafLast = now;
+  if (ink.mode === 'flood') {
+    ink.paintFlood();
+  } else if (ink.heroVisible) {
+    ink.step(dt);
+    ink.paint();
+    ink.gravity *= Math.pow(0.94, Math.min(2, Math.max(0.5, dt * 60)));
+  }
+}
+requestAnimationFrame(loop);
+
+/* ============================================================
+   FLOOD transitions (same canvas, fixed overlay)
+   ============================================================ */
+function setNight(on){
+  body.classList.toggle('night', on);
+  document.getElementById('metaTheme').setAttribute('content', on ? '#141413' : '#faf9f5');
+}
+/* absolute scroll positions of the two day/night flips; filled in onRefresh */
+var flipPos = { floodIn: Infinity, floodOut: -Infinity };
+function resolveNight(){
+  var y = window.scrollY;
+  setNight(y >= flipPos.floodIn && y < flipPos.floodOut);
+}
+
+function floodStage(zoneId, hingeId, invert, flipAt){
+  var zone = document.getElementById(zoneId);
+  var hinge = document.getElementById(hingeId);
+  /* lazy: ink is constructed in bootHero(), which runs after this registers */
+  function canFlood(){ return !!(ink && ink.ok) && !prefersReduced; }
+  ScrollTrigger.create({
+    trigger: zone, start: 'top top', end: '+=170%',
+    pin: zone.querySelector('.flood-stage'),
+    pinSpacing: true,
+    scrub: true,
+    onRefresh: function(self){
+      flipPos[zoneId] = self.start + flipAt * (self.end - self.start);
+      resolveNight();
+    },
+    onUpdate: function(self){
+      var p = self.progress;
+      if (canFlood() && p > 0.001 && p < 0.999) {
+        if (ink.mode !== 'flood') {
+          ink.mode = 'flood';
+          canvas.classList.add('is-flood');
+        }
+        ink.floodInv = invert;
+        ink.floodP = Math.min(1, p / flipAt * 0.96);
+        canvas.style.opacity = p < 0.62 ? 1 : Math.max(0, 1 - (p - 0.62) / 0.3);
+      } else if (canFlood() && ink.mode === 'flood') {
+        canvas.classList.remove('is-flood');
+        canvas.style.opacity = 1;
+        ink.mode = 'idle';
+      }
+      resolveNight();
+      /* hinge line lives inside the covered moment */
+      var h = (p - flipAt) / 0.22;
+      hinge.style.opacity = Math.max(0, Math.min(1, h)) * Math.max(0, Math.min(1, (0.98 - p) / 0.1));
+      hinge.style.transform = 'translateY(' + (1 - Math.min(1, Math.max(0, h))) * 24 + 'px)';
+    },
+    onLeave: function(){
+      if (canFlood()) { ink.mode = 'idle'; canvas.classList.remove('is-flood'); canvas.style.opacity = 1; }
+      resolveNight();
+    },
+    onLeaveBack: function(){
+      if (canFlood()) { ink.mode = 'idle'; canvas.classList.remove('is-flood'); canvas.style.opacity = 1; }
+      resolveNight();
+    }
+  });
+}
+
+/* ============================================================
+   Section animations
+   ANIMATE=false (reduced motion) → every block paints its final
+   static state instead of registering triggers.
+   ============================================================ */
+var ANIMATE = HAS_LIBS && !prefersReduced;
+
+function drawPath(path, trigger, startPos, endPos){
+  var len = path.getTotalLength();
+  path.style.strokeDasharray = len;
+  path.style.strokeDashoffset = len;
+  gsap.to(path, {
+    strokeDashoffset: 0, ease: 'none',
+    scrollTrigger: { trigger: trigger, start: startPos || 'top 75%', end: endPos || 'top 40%', scrub: true }
+  });
+}
+
+/* ---- spine ---- */
+(function(){
+  if (!ANIMATE) return;
+  var line = document.getElementById('spineLine');
+  var dot = document.getElementById('spineDot');
+  var mqH = window.matchMedia('(max-width:1023px)');
+  ScrollTrigger.create({
+    trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.3,
+    onUpdate: function(self){
+      if (mqH.matches) line.style.transform = 'scaleX(' + self.progress + ')';
+      else {
+        line.style.transform = 'scaleY(' + self.progress + ')';
+        dot.style.top = (self.progress * 100) + '%';
+      }
+    }
+  });
+})();
+
+/* ---- hand-drawn underline on hero link ---- */
+(function(){
+  var p = document.querySelector('.link-hand svg path');
+  if (!p || !ANIMATE) return;
+  var len = p.getTotalLength();
+  p.style.strokeDasharray = len;
+  p.style.strokeDashoffset = len;
+  gsap.to(p, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.out', delay: 3.4 });
+})();
+
+/* ---- principles ---- */
+if (ANIMATE) document.querySelectorAll('.principle').forEach(function(el, i){
+  var word = el.querySelector('.word');
+  var path = el.querySelector('svg path');
+  var para = el.querySelector('p');
+  var soft = { v: 0 };
+  gsap.set(para, { opacity: 0, y: 24 });
+  var len = path.getTotalLength();
+  path.style.strokeDasharray = len;
+  path.style.strokeDashoffset = len;
+  gsap.timeline({
+    scrollTrigger: { trigger: el, start: 'top 74%', end: 'top 38%', scrub: 0.4 }
+  })
+  .to(path, { strokeDashoffset: 0, ease: 'none' }, 0)
+  .to(soft, { v: 100, ease: 'none',
+      onUpdate: function(){ word.style.fontVariationSettings = '"SOFT" ' + soft.v.toFixed(1) + ', "WONK" 0'; } }, 0)
+  .to(para, { opacity: 1, y: 0, ease: 'none' }, 0.15);
+});
+
+/* ---- counters ---- */
+function countTo(el, target, dur, snap){
+  var o = { v: 0 };
+  return gsap.to(o, {
+    v: target,
+    duration: snap ? 0.18 : dur,
+    ease: snap ? 'steps(1)' : 'power3.out',
+    onStart: function(){ if (!snap) el.style.filter = 'blur(1.5px)'; },
+    onUpdate: function(){ el.textContent = Math.round(o.v).toLocaleString('en-US'); },
+    onComplete: function(){ el.style.filter = 'none'; el.textContent = target.toLocaleString('en-US'); }
+  });
+}
+
+/* ---- lineup: pouring swatches ---- */
+(function(){
+  var cards = document.querySelectorAll('.model-card');
+  var pours = [];
+  cards.forEach(function(card){
+    var cnv = card.querySelector('.swatch');
+    var model = card.getAttribute('data-model');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    function fit(){
+      cnv.width = Math.floor(cnv.clientWidth * dpr);
+      cnv.height = Math.floor(cnv.clientHeight * dpr);
+    }
+    fit();
+    var ctx = cnv.getContext('2d');
+    var cfg = {
+      haiku:  { a: 0.34, deep: 0.05, t: performance.now() * 0.001 },
+      sonnet: { a: 0.66, deep: 0.25, t: performance.now() * 0.001 + 9 },
+      opus:   { a: 0.94, deep: 0.75, t: performance.now() * 0.001 + 23 }
+    }[model];
+    function draw(p){
+      var w = cnv.width, h = cnv.height;
+      ctx.clearRect(0, 0, w, h);
+      if (p <= 0) return;
+      var level = h * (1 - 0.86 * p);
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      var t = performance.now() * 0.0012 + cfg.t;
+      for (var x = 0; x <= w; x += 6) {
+        var wob = Math.sin(x * 0.02 + t * 2.1) * 3 + Math.sin(x * 0.053 + t * 3.7) * 2;
+        ctx.lineTo(x, level + wob * (1 - p * 0.5));
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      var g = ctx.createLinearGradient(0, level, 0, h);
+      var base = 'rgba(217,119,87,';
+      g.addColorStop(0, base + (cfg.a * 0.8) + ')');
+      g.addColorStop(0.55, base + cfg.a + ')');
+      g.addColorStop(1, 'rgba(' + Math.round(217 - 100 * cfg.deep) + ',' + Math.round(119 - 70 * cfg.deep) + ',' + Math.round(87 - 50 * cfg.deep) + ',' + Math.min(1, cfg.a + cfg.deep * 0.4) + ')');
+      ctx.fillStyle = g;
+      ctx.fill();
+      /* coffee-ring rim on the surface */
+      ctx.beginPath();
+      for (var x2 = 0; x2 <= w; x2 += 6) {
+        var wob2 = Math.sin(x2 * 0.02 + t * 2.1) * 3 + Math.sin(x2 * 0.053 + t * 3.7) * 2;
+        var y2 = level + wob2 * (1 - p * 0.5);
+        if (x2 === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
+      }
+      ctx.strokeStyle = 'rgba(122,56,35,' + (0.5 * cfg.a + 0.2) + ')';
+      ctx.lineWidth = 2 * dpr;
+      ctx.stroke();
+      /* speckle grain */
+      ctx.fillStyle = 'rgba(20,20,19,0.05)';
+      for (var i = 0; i < 60; i++) {
+        var sx = ((i * 173) % w), sy = level + ((i * 311) % Math.max(1, h - level));
+        ctx.fillRect(sx, sy, dpr, dpr);
+      }
+    }
+    var pour = { model: model, last: 0 };
+    pour.draw = function(p){ pour.last = p; draw(p); };
+    pour.redraw = function(){ fit(); draw(pour.last); };
+    pours.push(pour);
+    card._pour = pour;
+  });
+
+  var counts = { done: {} };
+  function pourProgress(global){
+    /* haiku snaps by 0.25, sonnet by 0.62, opus runs the full length */
+    var map = { haiku: Math.min(1, global / 0.25), sonnet: Math.min(1, global / 0.62), opus: Math.min(1, global / 1) };
+    pours.forEach(function(p){ p.draw(gsap.parseEase('power2.out')(map[p.model])); });
+    document.querySelectorAll('.model-card').forEach(function(card){
+      var model = card.getAttribute('data-model');
+      if (map[model] >= 0.5 && !counts.done[model]) {
+        counts.done[model] = true;
+        var b = card.querySelector('[data-count]');
+        countTo(b, parseInt(b.getAttribute('data-count'), 10), model === 'opus' ? 1.6 : 1.1, b.hasAttribute('data-snap'));
+      }
+    });
+  }
+
+  var rsz = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(rsz);
+    rsz = setTimeout(function(){ pours.forEach(function(p){ p.redraw(); }); }, 180);
+  });
+  if (!ANIMATE) {
+    pours.forEach(function(p){ p.draw(1); });
+    document.querySelectorAll('.model-card [data-count]').forEach(function(b){
+      b.textContent = parseInt(b.getAttribute('data-count'), 10).toLocaleString('en-US');
+    });
+    return;
+  }
+  var mm = gsap.matchMedia();
+  mm.add('(min-width: 861px)', function(){
+    var st = ScrollTrigger.create({
+      trigger: '#lineupStage', start: 'top 62%', end: 'bottom 55%',
+      scrub: 0.5,
+      onUpdate: function(self){ pourProgress(self.progress); }
+    });
+    return function(){ st.kill(); };
+  });
+  mm.add('(max-width: 860px)', function(){
+    var sts = [];
+    document.querySelectorAll('.model-card').forEach(function(card){
+      var model = card.getAttribute('data-model');
+      var dur = { haiku: 0.4, sonnet: 1.3, opus: 2.4 }[model];
+      var o = { p: 0 };
+      sts.push(ScrollTrigger.create({
+        trigger: card, start: 'top 78%', once: true,
+        onEnter: function(){
+          gsap.to(o, { p: 1, duration: dur, ease: 'power2.out',
+            onUpdate: function(){ card._pour.draw(o.p); },
+            onComplete: function(){
+              var b = card.querySelector('[data-count]');
+              countTo(b, parseInt(b.getAttribute('data-count'), 10), 1.2, b.hasAttribute('data-snap'));
+            }
+          });
+        }
+      }));
+    });
+    return function(){ sts.forEach(function(s){ s.kill(); }); };
+  });
+
+  gsap.from('.lineup-note', {
+    opacity: 0, y: 26,
+    scrollTrigger: { trigger: '.lineup-note', start: 'top 82%', end: 'top 60%', scrub: true }
+  });
+})();
+
+/* ---- context ruler ---- */
+(function(){
+  var counter = document.getElementById('ctxCounter');
+  var track = document.getElementById('rulerTrack');
+  var marks = track.querySelectorAll('.landmark');
+  function setP(p){
+    counter.textContent = Math.round(1000000 * p).toLocaleString('en-US');
+    var vw = track.parentElement.clientWidth;
+    /* the centerline is the read head: track point p sits under it */
+    track.style.transform = 'translateX(' + (vw * 0.5 - p * track.clientWidth) + 'px)';
+    marks.forEach(function(mk){
+      var r = mk.getBoundingClientRect();
+      var center = window.innerWidth / 2;
+      var d = Math.abs(r.left + r.width / 2 - center) / (window.innerWidth / 2);
+      mk.style.opacity = Math.max(0.15, 1 - d * 1.25);
+    });
+  }
+  var lastP = 0;
+  function apply(p){ lastP = p; setP(p); }
+  function settleStatic(){
+    /* terminal state that keeps the landmarks readable */
+    counter.textContent = (1000000).toLocaleString('en-US');
+    track.style.width = '100%';
+    track.style.transform = 'none';
+    marks.forEach(function(mk){ mk.style.opacity = 1; });
+  }
+  window.addEventListener('resize', function(){ setP(lastP); });
+  apply(0);
+  if (!ANIMATE) { settleStatic(); return; }
+  var mm = gsap.matchMedia();
+  mm.add('(min-width: 761px)', function(){
+    var st = ScrollTrigger.create({
+      trigger: '#ctxStage', start: 'top 18%', end: '+=160%',
+      pin: true, scrub: 0.4,
+      onUpdate: function(self){ apply(gsap.parseEase('power1.inOut')(self.progress)); }
+    });
+    return function(){ st.kill(); };
+  });
+  mm.add('(max-width: 760px)', function(){
+    var o = { p: 0 };
+    var st = ScrollTrigger.create({
+      trigger: '#ctxStage', start: 'top 70%', once: true,
+      onEnter: function(){
+        gsap.to(o, { p: 1, duration: 2.4, ease: 'power2.inOut',
+          onUpdate: function(){ apply(o.p); },
+          onComplete: settleStatic });
+      }
+    });
+    return function(){ st.kill(); };
+  });
+})();
+
+/* ---- thinking ---- */
+(function(){
+  if (!ANIMATE) return;
+  var knot = document.getElementById('knotPath');
+  var straight = 'M10,45 C 110,45 160,45 190,45 C 240,45 250,45 290,45 C 330,45 370,45 410,45';
+  var coiled = knot.getAttribute('d');
+  drawPath(knot, '#thinking', 'top 70%', 'top 45%');
+  gsap.to(knot, {
+    attr: { d: straight }, ease: 'power1.inOut',
+    scrollTrigger: { trigger: '.think-grid', start: 'top 70%', end: 'top 28%', scrub: 0.5 }
+  });
+  var lines = document.querySelectorAll('.trace .tl');
+  lines.forEach(function(l, i){
+    gsap.set(l, { clipPath: 'inset(0 100% 0 0)' });
+    gsap.to(l, {
+      clipPath: 'inset(0 0% 0 0)', ease: 'steps(28)',
+      scrollTrigger: { trigger: '.think-grid', start: 'top ' + (72 - i * 7) + '%', end: 'top ' + (52 - i * 7) + '%', scrub: true }
+    });
+  });
+  gsap.set('#answer', { opacity: 0, y: 30 });
+  gsap.to('#answer', {
+    opacity: 1, y: 0, ease: 'none',
+    scrollTrigger: { trigger: '.think-grid', start: 'top 38%', end: 'top 16%', scrub: true }
+  });
+  gsap.from('.think-copy', {
+    opacity: 0, y: 24,
+    scrollTrigger: { trigger: '.think-copy', start: 'top 85%', end: 'top 65%', scrub: true }
+  });
+})();
+
+/* ---- floods ---- */
+if (ANIMATE) {
+  floodStage('floodIn', 'hingeIn', 0, 0.52);
+  floodStage('floodOut', 'hingeOut', 1, 0.52);
+}
+
+/* ---- builders: code typing ---- */
+(function(){
+  var SN = {};
+  SN.api = [
+    ['kw','import'],['',' anthropic\n\n'],
+    ['','client = anthropic.'],['fn','Anthropic'],['','()\n\n'],
+    ['','message = client.messages.'],['fn','create'],['','(\n'],
+    ['','    model='],['str','"claude-opus-4-8"'],['',',\n'],
+    ['','    max_tokens='],['num','16000'],['',',\n'],
+    ['','    thinking={'],['str','"type"'],['',': '],['str','"adaptive"'],['','},\n'],
+    ['','    messages=[{\n'],
+    ['','        '],['str','"role"'],['',': '],['str','"user"'],['',',\n'],
+    ['','        '],['str','"content"'],['',': '],['str','"この契約書から特殊な条項を洗い出して。"'],['',',\n'],
+    ['','    }],\n)\n\n'],
+    ['fn','print'],['','(message.content['],['num','-1'],['','].text)'],
+  ];
+  SN.code = [
+    ['pr','$ '],['fn','claude '],['str','"auth.spec.ts の失敗しているテストを直して"'],['','\n\n'],
+    ['pr','✶ '],['dim','auth.spec.ts を読み込み中… 失敗しているアサーションを1件発見\n'],
+    ['pr','✶ '],['dim','モックのセッションが、アサーション実行前に失効しています。\n'],
+    ['pr','✶ '],['dim','src/auth/session.ts を編集中\n\n'],
+    ['del','      - expiresAt: Date.now()\n'],
+    ['add','      + expiresAt: Date.now() + TTL_MS\n\n'],
+    ['ok','✓ 14件成功、0件失敗'],['dim','  (2.3s)'],
+  ];
+  SN.mcp = [
+    ['cm','// .mcp.json — Claudeにあなたのツールをつなぐ\n'],
+    ['','{\n'],
+    ['','  '],['str','"mcpServers"'],['',': {\n'],
+    ['','    '],['str','"filesystem"'],['',': {\n'],
+    ['','      '],['str','"command"'],['',': '],['str','"npx"'],['',',\n'],
+    ['','      '],['str','"args"'],['',': ['],['str','"-y"'],['',', '],['str','"@modelcontextprotocol/server-filesystem"'],['',', '],['str','"~/projects"'],['',']\n'],
+    ['','    }\n  }\n}'],
+  ];
+
+  function flatten(tokens){
+    var out = [];
+    tokens.forEach(function(t){
+      for (var i = 0; i < t[1].length; i++) out.push([t[0], t[1][i]]);
+    });
+    return out;
+  }
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function renderUpTo(chars, n){
+    var html = '', cls = null, buf = '';
+    for (var i = 0; i < n && i < chars.length; i++) {
+      var c = chars[i];
+      if (c[0] !== cls) {
+        if (buf) html += cls ? '<span class="tok-' + cls + '">' + esc(buf) + '</span>' : esc(buf);
+        cls = c[0]; buf = '';
+      }
+      buf += c[1];
+    }
+    if (buf) html += cls ? '<span class="tok-' + cls + '">' + esc(buf) + '</span>' : esc(buf);
+    return html;
+  }
+
+  var panes = {};
+  document.querySelectorAll('.codebody pre').forEach(function(pre){
+    var key = pre.getAttribute('data-pane');
+    panes[key] = { el: pre, chars: flatten(SN[key]), typed: false, typing: false };
+  });
+
+  function typePane(key){
+    var p = panes[key];
+    if (p.typed || p.typing) return;
+    p.typing = true;
+    var i = 0, last = performance.now(), acc = 0;
+    function tick(now){
+      if (!p.el.classList.contains('on')) { p.typing = false; p.el.innerHTML = renderUpTo(p.chars, i); return; }
+      var dt = now - last; last = now;
+      acc += dt;
+      var budget = 14;
+      while (acc > budget && i < p.chars.length) {
+        var ch = p.chars[i][1];
+        acc -= (ch === '\n') ? 70 : (',;)'.indexOf(ch) >= 0 ? 34 : 11);
+        i++;
+      }
+      p.el.innerHTML = renderUpTo(p.chars, i) + '<span class="caret-blink"></span>';
+      if (i < p.chars.length) requestAnimationFrame(tick);
+      else { p.typed = true; p.typing = false; p.el.innerHTML = renderUpTo(p.chars, p.chars.length) + '<span class="caret-blink"></span>'; }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* tabs */
+  var bar = document.getElementById('tabBar');
+  var caret = document.getElementById('tabCaret');
+  function placeCaret(btn){
+    caret.style.left = btn.offsetLeft + 'px';
+    caret.style.width = btn.offsetWidth + 'px';
+  }
+  placeCaret(bar.querySelector('button.on'));
+  bar.addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    bar.querySelectorAll('button').forEach(function(b){
+      b.classList.toggle('on', b === btn);
+      b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+      b.setAttribute('tabindex', b === btn ? '0' : '-1');
+    });
+    placeCaret(btn);
+    var key = btn.getAttribute('data-tab');
+    document.querySelectorAll('.codebody pre').forEach(function(pre){
+      pre.classList.toggle('on', pre.getAttribute('data-pane') === key);
+    });
+    var p = panes[key];
+    if (p.typed) p.el.innerHTML = renderUpTo(p.chars, p.chars.length) + '<span class="caret-blink"></span>';
+    else typePane(key);
+  });
+
+  if (!ANIMATE) {
+    Object.keys(panes).forEach(function(k){
+      var p = panes[k];
+      p.typed = true;
+      p.el.innerHTML = renderUpTo(p.chars, p.chars.length);
+    });
+  } else {
+    bar.addEventListener('keydown', function(e){
+    var tabs = Array.prototype.slice.call(bar.querySelectorAll('button'));
+    var idx = tabs.indexOf(document.activeElement);
+    if (idx < 0) return;
+    var next = null;
+    if (e.key === 'ArrowRight') next = tabs[(idx + 1) % tabs.length];
+    else if (e.key === 'ArrowLeft') next = tabs[(idx - 1 + tabs.length) % tabs.length];
+    else if (e.key === 'Home') next = tabs[0];
+    else if (e.key === 'End') next = tabs[tabs.length - 1];
+    if (!next) return;
+    e.preventDefault();
+    next.focus();
+    next.click();
+  });
+
+  ScrollTrigger.create({
+      trigger: '#codePanel', start: 'top 72%', once: true,
+      onEnter: function(){ typePane('api'); }
+    });
+    gsap.from('#codePanel', {
+      opacity: 0, y: 50,
+      scrollTrigger: { trigger: '#codePanel', start: 'top 85%', end: 'top 62%', scrub: true }
+    });
+    gsap.from('.build-lede', {
+      opacity: 0, y: 24,
+      scrollTrigger: { trigger: '.build-lede', start: 'top 88%', end: 'top 70%', scrub: true }
+    });
+  }
+  window.addEventListener('resize', function(){ placeCaret(bar.querySelector('button.on')); });
+})();
+
+/* ---- safety ---- */
+(function(){
+  var seal = document.getElementById('sealCanvas');
+  function drawSeal(s){
+    var ctx = seal.getContext('2d');
+    var cx = 44, cy = 44;
+    ctx.clearRect(0, 0, 88, 88);
+    ctx.beginPath();
+    for (var a = 0; a <= Math.PI * 2 + 0.01; a += 0.12) {
+      var r = 30 * s * (1 + 0.16 * Math.sin(a * 5.3) * Math.sin(a * 2.7 + 1.3));
+      var x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = '#788c5d';
+    ctx.fill();
+    ctx.fillStyle = 'rgba(250,249,245,.92)';
+    ctx.font = '600 13px "Fragment Mono", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('RSP', cx, cy + 1);
+  }
+  if (!ANIMATE) { drawSeal(1); return; }
+
+  /* drift line stays css-dashed: reveal with a clip instead of dashoffset */
+  gsap.set('#driftPath', { clipPath: 'inset(0 100% 0 0)' });
+  gsap.to('#driftPath', {
+    clipPath: 'inset(0 0% 0 0)', ease: 'none',
+    scrollTrigger: { trigger: '#vesselSvg', start: 'top 80%', end: 'top 42%', scrub: true }
+  });
+  drawPath(document.getElementById('heldPath'), '#vesselSvg', 'top 80%', 'top 42%');
+  drawPath(document.getElementById('corrA'), '#vesselSvg', 'top 60%', 'top 44%');
+  drawPath(document.getElementById('corrB'), '#vesselSvg', 'top 56%', 'top 40%');
+  /* the drift line drifts; the keel never moves */
+  gsap.to('#driftPath', {
+    y: -7, ease: 'sine.inOut', repeat: -1, yoyo: true, duration: 3.2
+  });
+  gsap.to('#keel', {
+    scaleX: 1, ease: 'none',
+    scrollTrigger: { trigger: '.keel-wrap', start: 'top 86%', end: 'top 55%', scrub: true }
+  });
+  gsap.from('.safety-lede', {
+    opacity: 0, y: 28,
+    scrollTrigger: { trigger: '.safety-lede', start: 'top 86%', end: 'top 64%', scrub: true }
+  });
+  document.querySelectorAll('.doc-card').forEach(function(card, i){
+    gsap.from(card, {
+      opacity: 0, y: 40,
+      scrollTrigger: { trigger: card, start: 'top 88%', end: 'top 66%', scrub: true }
+    });
+  });
+  /* RSP seal: one-shot ink blot */
+  ScrollTrigger.create({
+    trigger: seal, start: 'top 85%', once: true,
+    onEnter: function(){
+      var o = { s: 0 };
+      gsap.to(o, { s: 1, duration: 0.5, ease: 'back.out(2.2)', onUpdate: function(){ drawSeal(o.s); } });
+    }
+  });
+})();
+
+/* ---- colophon ---- */
+(function(){
+  var blot = document.getElementById('periodBlot');
+  function drawBlot(s){
+    var ctx = blot.getContext('2d');
+    ctx.clearRect(0, 0, 108, 108);
+    ctx.beginPath();
+    for (var a = 0; a <= Math.PI * 2 + 0.01; a += 0.1) {
+      var r = 26 * s * (1 + 0.22 * Math.sin(a * 4.1 + 0.6) * Math.sin(a * 2.3));
+      var x = 54 + Math.cos(a) * r, y = 58 + Math.sin(a) * r;
+      if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = '#d97757';
+    ctx.fill();
+    /* satellite droplets */
+    ctx.beginPath(); ctx.arc(20 + 14 * s, 26, 3.4 * s, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(88, 80, 2.2 * s, 0, 7); ctx.fill();
+  }
+
+  var phrases = [
+    'このコードベースを説明して。',
+    'この契約書、実際のところ何と言っている？',
+    '先延ばしにしているメールの下書きを。',
+    '私には見えないバグを見つけて。'
+  ];
+  var ph = document.getElementById('phText');
+  var input = document.getElementById('promptInput');
+
+  if (!ANIMATE) {
+    drawBlot(1);
+    ph.textContent = phrases[0];
+    input.addEventListener('focus', function(){ ph.textContent = ''; });
+    input.addEventListener('blur', function(){ if (!input.value) ph.textContent = phrases[0]; });
+    return;
+  }
+
+  /* split title into chars */
+  var title = document.getElementById('coloTitle');
+  var text = title.textContent;
+  title.textContent = '';
+  text.split('').forEach(function(c){
+    var s = document.createElement('span');
+    s.className = 'ch';
+    s.innerHTML = c === ' ' ? '&nbsp;' : c;
+    title.appendChild(s);
+  });
+  gsap.from(title.querySelectorAll('.ch'), {
+    yPercent: 60, opacity: 0, stagger: 0.025, ease: 'power3.out', duration: 0.8,
+    scrollTrigger: { trigger: title, start: 'top 82%' }
+  });
+  gsap.from('.promptbox, .colo-ctas', {
+    opacity: 0, y: 30, stagger: 0.12,
+    scrollTrigger: { trigger: '.promptbox', start: 'top 88%', end: 'top 70%', scrub: true }
+  });
+
+  /* the curl that ends in a period */
+  drawPath(document.getElementById('curlPath'), '.fullstop', 'top 92%', 'top 60%');
+  ScrollTrigger.create({
+    trigger: '.fullstop', start: 'top 62%', once: true,
+    onEnter: function(){
+      var o = { s: 0 };
+      gsap.to(o, { s: 1, duration: 0.6, ease: 'back.out(2)', delay: 0.55,
+        onUpdate: function(){ drawBlot(o.s); } });
+    }
+  });
+
+  /* cycling placeholder — token guards stale async chains */
+  var pi = 0, token = 0;
+  function typePhrase(str, myToken, done){
+    var i = 0;
+    (function t(){
+      if (myToken !== token) return;
+      ph.textContent = str.slice(0, ++i);
+      if (i < str.length) setTimeout(t, 34 + Math.random() * 40);
+      else setTimeout(function(){ if (myToken === token) done(); }, 2100);
+    })();
+  }
+  function erasePhrase(myToken, done){
+    (function e(){
+      if (myToken !== token) return;
+      ph.textContent = ph.textContent.slice(0, -1);
+      if (ph.textContent.length) setTimeout(e, 14);
+      else setTimeout(function(){ if (myToken === token) done(); }, 350);
+    })();
+  }
+  function startCycle(){
+    var myToken = ++token;
+    (function cy(){
+      if (myToken !== token) return;
+      typePhrase(phrases[pi % phrases.length], myToken, function(){
+        erasePhrase(myToken, function(){ pi++; cy(); });
+      });
+    })();
+  }
+  startCycle();
+  input.addEventListener('focus', function(){ token++; ph.textContent = ''; });
+  input.addEventListener('blur', function(){ if (!input.value) startCycle(); });
+})();
+
+/* ---- liquid button fill follows pointer entry ---- */
+document.querySelectorAll('.btn').forEach(function(btn){
+  btn.addEventListener('pointerenter', function(e){
+    var r = btn.getBoundingClientRect();
+    btn.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+    btn.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+  });
+});
+
+/* ---- sect titles: soft ink-gain on entry ---- */
+if (ANIMATE) document.querySelectorAll('.sect-title').forEach(function(el){
+  var o = { v: 0 };
+  gsap.to(o, {
+    v: 72, ease: 'none',
+    scrollTrigger: { trigger: el, start: 'top 86%', end: 'top 55%', scrub: true },
+    onUpdate: function(){ el.style.fontVariationSettings = '"SOFT" ' + o.v.toFixed(1) + ', "WONK" 0'; }
+  });
+  gsap.from(el, {
+    opacity: 0, y: 34,
+    scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 62%', scrub: true }
+  });
+});
+
+/* ---- eyebrows slide in ---- */
+if (ANIMATE) document.querySelectorAll('section .eyebrow:not(.hero-eyebrow)').forEach(function(el){
+  gsap.from(el, {
+    opacity: 0, x: -22,
+    scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 72%', scrub: true }
+  });
+});
+
+/* ============================================================
+   boot
+   ============================================================ */
+if (prefersReduced || !HAS_LIBS) {
+  /* no sim, no scrub theatrics — content is readable as-is */
+  docEl.classList.add('reduced');
+  hero.classList.add('no-sim');
+  heroTitle.classList.add('show');
+} else {
+  bootHero();
+}
+
+/* resize: re-rasterize the headline mask, rebuild sim buffers */
+var rT = null;
+var lastW = window.innerWidth, lastH = window.innerHeight, lastDpr = window.devicePixelRatio || 1;
+window.addEventListener('resize', function(){
+  clearTimeout(rT);
+  rT = setTimeout(function(){
+    var w = window.innerWidth, h = window.innerHeight, dpr = window.devicePixelRatio || 1;
+    /* mobile URL-bar collapse fires height-only resizes — don't nuke the ink for those */
+    var dimChanged = w !== lastW || dpr !== lastDpr || Math.abs(h - lastH) > 160;
+    lastW = w; lastH = h; lastDpr = dpr;
+    if (!dimChanged) return;
+    if (ink && ink.ok) {
+      ink.resize();
+      ink.clearDye();
+      rasterizeMask(ink);
+      if (mqNarrow.matches) {
+        ink.emitScale = 0.55;
+        heroTitle.classList.add('show');
+      } else {
+        ink.emitScale = 1;
+      }
+      /* reveal is already 1 → the text re-inks itself in ~a second */
+    }
+    if (HAS_LIBS) ScrollTrigger.refresh();
+  }, 220);
+});
+if (HAS_LIBS && document.fonts && document.fonts.ready) {
+  /* serif swap changes section heights → re-measure pins once fonts land */
+  document.fonts.ready.then(function(){ ScrollTrigger.refresh(); });
+}
+
+})();
+</script>
+</body>
+</html>
